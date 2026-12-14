@@ -1,0 +1,20 @@
+name: 问题反馈
+description: 报告安装或统计异常
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿上传账号密码、API Key、完整会话或真实用户数据，截图请遮挡私人标题。
+  - type: textarea
+    id: environment
+    attributes:
+      label: Windows、Codex 和本工具版本
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 问题表现与复现步骤
+    validations:
+      required: true

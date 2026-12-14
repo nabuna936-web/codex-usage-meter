@@ -1,5 +1,0 @@
-interface:
-  display_name: "Codex 用量悬浮窗"
-  short_description: "安装与管理 Windows 悬浮窗，查看本机 Token 明细、人民币估算和预算"
-  default_prompt: "使用 $codex-usage-meter 帮我查看本机 Codex Token 用量，并打开用量悬浮窗。"
-

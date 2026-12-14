@@ -1,0 +1,32 @@
+name: 定制服务咨询
+description: 咨询安装、渠道费率配置或定制开发
+title: "[定制咨询] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你的咨询。此处内容可能公开，请勿填写 API Key、密码、私人聊天或客户数据。
+        提交咨询不会产生订单或费用。价格、交付和售后将由双方另行确认。
+  - type: textarea
+    id: goal
+    attributes:
+      label: 你希望解决什么问题？
+      description: 请描述期望的结果和使用场景。
+    validations:
+      required: true
+  - type: dropdown
+    id: service
+    attributes:
+      label: 咨询方向
+      options:
+        - 安装与使用指导
+        - 渠道单价或数据兼容
+        - 报表与导出
+        - 团队或其他定制
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 期望功能和交付方式
+      description: 可以填写期望时间，不要填写敏感资料。

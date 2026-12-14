@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+*.zip
+*.tgz
+*.log
+*.sqlite*
+*.jsonl
+.env*
+preferences.json
+auth.json
+report*.json
