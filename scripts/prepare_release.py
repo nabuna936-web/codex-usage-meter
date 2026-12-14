@@ -9,7 +9,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 IGNORE = {".git", ".venv", "__pycache__", "build", "dist"}
 ALLOWED = {".py", ".md", ".ps1", ".yaml", ".yml", ".txt", ".ico", ".spec", ".svg", ".png", ".gif", ".mp4"}
-VERSION = "v0.1.0"
+VERSION = "v0.2.0"
 
 
 def archive_tree(root, path, prefix):
@@ -34,7 +34,7 @@ def prepare(build, destination):
         shutil.copy2(ROOT/name, stage/name)
     shutil.copytree(ROOT/"licenses", stage/"licenses")
     packages = Path(sys.prefix)/"Lib"/"site-packages"
-    for distname in ("pyside6_essentials", "shiboken6", "pyinstaller", "altgraph", "packaging"):
+    for distname in ("pyside6_essentials", "pyside6_addons", "shiboken6", "pyinstaller", "altgraph", "packaging"):
         matches = list(packages.glob(distname+"-*.dist-info"))
         if len(matches) != 1:
             raise RuntimeError("Could not identify dependency version: " + distname)

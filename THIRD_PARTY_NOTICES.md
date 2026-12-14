@@ -12,7 +12,7 @@ https://lucide.dev/license
 
 ## PySide6 / Qt
 
-Python GUI 依赖 PySide6-Essentials 6.12.1 及其依赖。
+Python GUI 依赖 PySide6-Essentials / PySide6-Addons 6.10.2 及其依赖。
 Qt for Python 有社区许可与商业许可路线，分发时需要按具体组件确认适用的 LGPL/GPL/商业条款。
 
 https://doc.qt.io/qtforpython-6/licenses.html
@@ -39,3 +39,7 @@ https://docs.python.org/3/license.html
 自动汇率来自 Frankfurter 公共接口。使用和展示时遵循其服务与底层数据来源要求。
 
 https://frankfurter.dev/
+
+## Qt WebEngine / Chromium
+
+可选 CCTQ 网页窗口通过 Qt WebEngine 使用 Chromium。其第三方组件采用各自许可，官方归属说明见 https://doc.qt.io/qt-6/qtwebengine-3rdparty.html 。随包保留上游许可证和资源；这些依赖不由本项目的 MIT 许可替代。

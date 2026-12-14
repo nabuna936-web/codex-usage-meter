@@ -1,99 +1,96 @@
 # Codex 用量悬浮窗 · Codex Usage Meter
 
-Windows 上的本地 Codex 用量助手，附带可直接安装的 Codex Skill。
+Windows Codex Token 统计、人民币费用估算与可选 CCTQ 平台网页账单同步，附中文 Skill。
 
-**MIT 免费开源。欢迎 [关注作者 nabuna936-web](https://github.com/nabuna936-web) 支持后续维护。关注完全自愿，使用无需关注或付款。**
+**费用说明已更正：默认金额是本机估算，不能当作实扣或余额。CC Switch 是配置切换工具，不决定模型费率；“用了 CC Switch”不等于“用了中转”，也不代表盗版。**
 
-需要安装指导、渠道适配或报表定制？查看 [定制服务](SERVICES.md)，通过 GitHub Issue 联系作者。
+**MIT 免费开源。欢迎[关注作者 nabuna936-web](https://github.com/nabuna936-web)，关注完全自愿，使用无需付费。** 需要安装、其他渠道适配或 Skill 定制？[咨询服务](SERVICES.md)。
 
-![模拟数据使用演示](docs/demo.gif)
+[下载最新版](https://github.com/nabuna936-web/codex-usage-meter/releases/latest) · [完整渠道教程](references/channels.md) · [更新说明](RELEASE_NOTES.md) · [隐私](PRIVACY.md)
 
-[Windows 下载入口](https://github.com/nabuna936-web/codex-usage-meter/releases/latest) · [版本说明](RELEASE_NOTES.md) · [隐私说明](PRIVACY.md)
+## 先确认你用的是哪一种
 
-## Windows 下载版
+| 使用方式 | 在哪里付费、看实扣 | 本工具怎样显示 |
+|---|---|---|
+| OpenAI 官方 API 直连 | OpenAI API 平台的 Billing、Usage | 本机 Token 与按公开单价估算；没有自动绑定官方账单 |
+| CC Switch 配官方 API | 同上，CC Switch 只是切换配置 | 与官方直连相同；不因 CC Switch 另算费用 |
+| CC Switch 配第三方中转 | 对应中转站的账单、余额与分组价格 | 默认估算可能相差很大；CCTQ 可选择网页同步 |
+| ChatGPT 账号登录使用 Codex | 对应订阅及产品额度页面 | 本机 Token 可统计；API 等价估算不是会员实际收费或剩余额度 |
 
-在 Releases 页面下载 CodexMeter-v0.1.0-windows-x64.zip，完整解压，运行 CodexMeter.exe。保留 _internal 目录。无须安装 Python。
-若尚未看到该文件，说明该版本尚未上传完成，请先使用下面的源码安装方式。
+第三方中转有自己的费率、分组、折扣和统计范围。不要把官方美元价换算的人民币金额当作中转实扣，也不要用一个固定比例去凑账单。是否购买官方订阅，与是否通过 CC Switch 切换配置是两回事。
 
-随时查看今日、本月和历史累计 Token，按输入、缓存命中、输出与模型单价估算人民币费用。支持悬浮窗、对话与轮次明细、7/30 天趋势、预算提醒、托盘及可选登录自启。
+## 下载与启动
 
-金额为 API 等价估算。仅凭本地日志无法得知充值余额、会员剩余额度或实际账单。预算是用户设置的提醒值，不能当作充值余额。
+下载 Release 中的 `CodexMeter-v0.2.0-windows-x64.zip`，完整解压后运行 `CodexMeter.exe`，保留 `_internal`。无需安装 Python。更新前从托盘退出旧版，解压到新目录；不要只替换 exe。
 
-## 安装为 Skill
+旧版 v0.1.0 仅有估算功能。其演示里的人民币金额为合成数据的 API 估算，不是平台实扣。下面旧演示仅展示操作与本机统计界面：
 
-先安装 Windows Python 3.11，下载或克隆本仓库，进入仓库目录，用 PowerShell 运行。
+![旧版合成演示，人民币金额为估算](docs/demo.gif)
 
-~~~powershell
+## 教程一：官方直连或 CC Switch 配官方 API
+
+1. 在官方 API 平台确认组织、项目、模型与实际价格。充值与账单在 OpenAI 平台处理，本工具不充值。
+2. 打开浮窗，齿轮内核对模型单价和 USD/CNY 汇率；未知模型不会默认按免费计算。
+3. 今日、本月、累计切换的是本机 Codex 日志范围，详情包含对话、轮次与趋势。
+4. 实际扣费仍以官方 Usage/Billing 为准；本机日志可能不完整，API 估算不能代替账单。
+
+如果是 ChatGPT 账号登录的 Codex，不需要为这个浮窗专门充值 API。官方 API 余额与 ChatGPT/Codex 订阅额度分别管理。
+
+## 教程二：CC Switch 配 CCTQ 中转
+
+1. 先在 CC Switch 确认当前启用的供应商确实是 CCTQ；不要公开配置截图里的 API Key。
+2. 浮窗齿轮 → **登录并绑定网页**。这会打开独立的“绑定 CCTQ 账单”窗口，不共享 Chrome、Edge 或 Codex 内置浏览器的登录状态。
+3. 在这个专用窗口登录实际消费的账号，打开概览，核对累计消费、近24小时消费和余额。若登录用了验证码或安全验证，由你在窗口里完成。
+4. 点击顶部 **确认绑定当前账号**。看到“已读取”及正确金额后，关闭这个绑定窗口即可；关闭它只收起网页，不退出浮窗。
+5. 浮窗主金额变为 **CCTQ 累计 · 网页**，下方显示平台24小时消费、余额和读取时间。绑定窗口收起后每60秒重新加载；网络或登录异常会提示，超过2分钟标为旧读数。
+
+**CCTQ 累计是整个账号的历史消费，不随“今日/本月/累计”按钮变化。这些按钮仅筛选本机 Token 与本机估算明细。** 平台近24小时也不等于北京时间今日。不同设备、其他客户端、其他 API Key 的消费可能包含在平台账号总数里。
+
+绑定读取的是网页已经显示的人民币金额，不再对该金额套用官方模型价格或汇率；网页自身仍可能延迟，不是逐秒或请求级对账。预算提醒与详情中的金额仍是本机估算。
+
+再次打开绑定窗口会暂停同步，核对账号后重新确认，避免切换账号后混用数据。设置中可停止同步；停止同步不会自动退出网站账号。如需退出登录，请在专用网页内操作。
+
+其他中转暂不支持自动绑定。可配置自定义费率做估算，但不能据此声称与平台实扣一致。
+
+## 安装为 Codex Skill
+
+源码方式需要 Windows Python 3.11。在仓库目录运行：
+
+```powershell
 .\scripts\manage.ps1 -Action InstallSkill
-~~~
+```
 
-默认安装到当前用户的 Codex skills 目录，也支持 CODEX_HOME。安装不会覆盖已有同名 Skill。
+默认安装到用户的 Codex skills 目录，支持 CODEX_HOME，拒绝覆盖已有同名目录。旧 Skill 更新前先备份并比较本地修改，再替换本产品文件，不删除其他 Skill。
 
-在 Codex 中使用以下提示词。
+可在 Codex 中说：
 
-~~~text
-使用 $codex-usage-meter 查看我的 Codex Token 用量，并打开悬浮窗。
-~~~
+```text
+使用 $codex-usage-meter 打开悬浮窗。我使用 CC Switch 配 CCTQ，请引导我绑定网页账单，保留本机 Token 统计。
+```
 
-也可以直接在当前仓库使用根目录 SKILL.md，无须复制整个开发工作区。
+## 源码运行与验证
 
-## 直接运行软件
-
-~~~powershell
+```powershell
 .\scripts\manage.ps1 -Action Setup
 .\scripts\manage.ps1 -Action Launch
-~~~
+.\assets\app\.venv\Scripts\python.exe -m unittest discover -s assets\app -v
+```
 
-Setup 首次从包索引安装固定版本 PySide6。需要网络连接。此脚本不要求管理员权限，不自动创建启动项。执行策略不允许脚本时，可以在 Codex 中请求按 SKILL.md 完成安装，或使用以下命令运行源码。
+Setup 下载匹配版本的 PySide6 Essentials 与 Addons（含网页组件），体积比旧版大。不需要管理员权限，不自动启用登录自启。减号隐藏到托盘，托盘右键退出。
 
-~~~powershell
-py -3.11 -m venv assets\app\.venv
-.\assets\app\.venv\Scripts\python.exe -m pip install -r assets\app\requirements.txt
-.\assets\app\.venv\Scripts\pythonw.exe assets\app\main.py
-~~~
+只查本机用量、无需网页和 Qt：
 
-启动后可拖动窗口，箭头展开明细，齿轮修改汇率、单价、预算与登录自启。默认提醒金额为每月 100 元，可修改或关闭。减号隐藏到托盘，托盘右键退出。同一用户重复启动只唤回已有窗口。
-
-如果这个用户已有旧版悬浮窗在运行，新版本会唤回旧版，测试新版前应从托盘退出旧版。
-
-## 仅查用量，无须安装 Qt
-
-~~~powershell
+```powershell
 py -3.11 scripts\report.py
 py -3.11 scripts\report.py --json
-py -3.11 scripts\report.py --fx 7.0
-~~~
+```
 
---details 会在本地终端打印对话标题，请勿直接将其输出提交到公共仓库。
---codex-home 可以指定测试数据或另一个 Codex 数据目录。
-命令行报告默认使用内置汇率快照，不读取已安装悬浮窗的自定义费率。需要对应渠道费用时，使用悬浮窗设置。
+命令行报告不连接平台账单，不读取 GUI 自定义价格；`--details` 包含本地对话标题，勿公开其输出。
 
-## 打包和验证
+## 数据与限制
 
-~~~powershell
-.\scripts\manage.ps1 -Action Build
-.\assets\app\.venv\Scripts\python.exe -m unittest discover -s assets\app -v
-~~~
+默认只读本机 Codex 日志和元数据，不读 auth.json、密码或 API Key；本机数据不上传给作者。可选网页绑定的登录会话和缓存保存在本机应用目录，由网站正常处理登录访问，不读取其他浏览器 Cookie。
 
-输出为 assets/app/dist/CodexMeter，发布时需要保留 _internal 目录。Windows 二进制在 Releases 中单独提供，发布包附带第三方许可及源码获取说明。
+本项目是独立第三方工具，与 OpenAI、CC Switch、CCTQ 均无隶属或背书关系。网页结构变化、登录失效、平台统计延迟都可能影响同步；失败时保留旧读数并标识，不冒充新账单。
 
-[实现说明](references/implementation.md)解释去重、历史汇总、估算及打包注意事项。
-[隐私说明](PRIVACY.md)列出读取和写入范围。
-[第三方许可](THIRD_PARTY_NOTICES.md)列出图标、Qt 和打包工具。
-[MIT 许可证](LICENSE)允许使用、修改与商业分发，第三方依赖适用各自许可。
-[变现方案](references/business.md)提供小规模付费验证建议。
-
-## 当前边界
-
-- Windows 桌面版，Python 源码目标版本 3.11。未做 macOS/Linux 悬浮窗。
-- 只能统计本机保存下来的 Codex 数据。缺日志的旧记录可能只剩累计总量。
-- 未知模型、缺少拆分的记录保留 Token，将费用标为未计价。
-- 输入本来包含缓存 Token，推理已包含在输出中，累计会重复计算每次请求重新传入的上下文。
-- 单价为随包快照，汇率可每天更新，实际费率请在设置中核对。
-- 独立第三方工具，与 OpenAI 无隶属关系。
-
-## 上传到 GitHub
-
-此目录就是仓库内容。新建 GitHub 仓库后上传本目录内的源码，或将整个目录作为独立仓库推送。不要上传原始 Codex 数据目录、截图、配置、数据库、虚拟环境、构建缓存或个人使用报告。
-
-本项目使用 MIT 许可证。公开源码不等同于已通过跨机器兼容性验证。
+[实现说明](references/implementation.md) · [渠道教程与排查](references/channels.md) · [第三方许可](THIRD_PARTY_NOTICES.md) · [MIT](LICENSE)

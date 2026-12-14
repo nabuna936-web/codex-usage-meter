@@ -50,6 +50,9 @@ class Meter(QWidget):
         self.report = Report([], self.p)
         self.synced = None
         self.entries = []
+        self.platform_window = None
+        self.platform_snapshot = None
+        self.platform_error = ''
         self.make_ui()
         self.make_tray()
         self.display('small')
@@ -60,6 +63,8 @@ class Meter(QWidget):
         if not test:
             self.tick.start(4000)
             self.scan()
+            if self.p.get('platform_enabled'):
+                self.bind_platform(show=False)
 
     def make_ui(self):
         self.setStyleSheet(STYLE)
@@ -109,6 +114,9 @@ class Meter(QWidget):
             section.addWidget(n)
             summary.addLayout(section, 54 if i == 0 else 46)
         root.addWidget(self.summary)
+        self.platform_note = label('费用为本机估算，非平台扣款；可在设置中绑定 CCTQ。', 10, GREY)
+        self.platform_note.setWordWrap(True)
+        root.addWidget(self.platform_note)
         self.stack = QStackedWidget()
         self.details = Details(self.p)
         self.details.timespan.connect(self.span)
@@ -116,6 +124,8 @@ class Meter(QWidget):
         self.options = Options()
         self.options.saved.connect(self.apply_settings)
         self.options.cancel.connect(self.cancel_settings)
+        self.options.bind_platform.connect(self.bind_platform)
+        self.options.unbind_platform.connect(self.unbind_platform)
         self.stack.addWidget(self.details)
         self.stack.addWidget(self.options)
         root.addWidget(self.stack, 1)
@@ -201,7 +211,7 @@ class Meter(QWidget):
         self.fold.setAccessibleName(self.fold.toolTip())
         area = self.area()
         width = 344 if small else 462
-        height = 119 if small else min(628 if not settings else 599, area.height())
+        height = 158 if small else min(668 if not settings else 639, area.height())
         self.setFixedSize(width, height)
         if not self.anchor:
             self.anchor = [area.right()-14, area.top()+62]
@@ -306,6 +316,27 @@ class Meter(QWidget):
         fit_number(self.numbers[0], '…' if loading else f'{s.tokens:,}', 145 if small else 206, 23 if small else 27)
         fit_number(self.numbers[1], '…' if loading else s.text, 122 if small else 175,
                    23 if small else 27, '#B0571B' if over else TEAL)
+        snapshot = self.platform_snapshot
+        if self.p.get('platform_enabled'):
+            stale = snapshot is not None and (snapshot.stale() or bool(self.platform_error))
+            self.captions[1].setText('CCTQ 累计' + (' · 旧读数' if stale else ' · 网页'))
+            fit_number(self.numbers[1], f'¥{snapshot.total:,.2f}' if snapshot else '待同步',
+                       122 if small else 175, 23 if small else 27, '#B0571B' if stale else TEAL)
+            if snapshot:
+                stamp = time.strftime('%H:%M:%S', time.localtime(snapshot.captured))
+                note = f'平台24h ¥{snapshot.last24:,.2f} · 余额 ¥{snapshot.balance:,.2f} · {stamp}'
+            else:
+                note = 'CCTQ 等待登录或首次同步，不以本机估算代替账单'
+            if self.platform_error:
+                note += ' · ' + self.platform_error
+            elif stale:
+                note += ' · 超过2分钟未同步'
+            self.platform_note.setText(note)
+            tip = '来自 CCTQ 已登录网页，整个账号累计消费，不随本机日期筛选。\n网页自身可能延迟；不是单次对话费用。'
+            self.captions[1].setToolTip(tip)
+            self.numbers[1].setToolTip(tip)
+        else:
+            self.platform_note.setText(self.platform_error or '费用为本机估算，非平台扣款；可在设置中绑定 CCTQ。')
         if self.mode == 'detail':
             self.details.render(self.report)
             self.status()
@@ -337,6 +368,8 @@ class Meter(QWidget):
         self.scan()
 
     def scan(self):
+        if self.p.get('platform_enabled'):
+            self.render()
         if self.pending is None:
             self.pending = self.worker.submit(self.reader.scan)
         if self.rate_job is None and self.p['automatic'] and self.p['checked'] != clock().date().isoformat():
@@ -383,6 +416,44 @@ class Meter(QWidget):
         self.tray.hide()
         self.worker.shutdown(wait=False, cancel_futures=True)
 
+    def bind_platform(self, show=True):
+        if self.platform_window is None:
+            try:
+                from platform_window import PlatformWindow
+                self.platform_window = PlatformWindow(STORE, self.p.get('platform_enabled', False))
+                self.platform_window.updated.connect(self.platform_updated)
+                self.platform_window.problem.connect(self.platform_failed)
+                self.platform_window.bound.connect(self.platform_bound)
+            except ImportError:
+                self.platform_error = '网页组件未安装，需安装 PySide6-Addons'
+                self.render()
+                return
+        if show:
+            self.platform_window.open()
+
+    def unbind_platform(self):
+        if self.platform_window:
+            self.platform_window.disconnect()
+        else:
+            self.platform_bound(False)
+
+    def platform_updated(self, snapshot):
+        self.platform_snapshot = snapshot
+        self.platform_error = ''
+        self.render()
+
+    def platform_failed(self, message):
+        self.platform_error = message
+        self.render()
+
+    def platform_bound(self, enabled):
+        self.p['platform_enabled'] = enabled
+        if not enabled:
+            self.platform_snapshot = None
+            self.platform_error = ''
+        self.persist()
+        self.render()
+
 
 def run():
     app = QApplication(sys.argv)
@@ -400,6 +471,8 @@ def run():
     server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
     server.listen(SOCKET)
     win = Meter()
+    if '--bind-cctq' in sys.argv:
+        QTimer.singleShot(500, win.bind_platform)
     def raise_existing():
         while server.hasPendingConnections():
             connection = server.nextPendingConnection()

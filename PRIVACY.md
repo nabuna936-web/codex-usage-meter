@@ -30,3 +30,7 @@ scripts/report.py 无网络访问。通过 GitHub 下载和安装不代表同意
 删除 Skill 时只删除相应的 codex-usage-meter 专用目录。
 删除 %LOCALAPPDATA%\CodexUsageMeter 可清理偏好。
 如果自行复制了打包程序，删除该工具专用安装目录及对应快捷方式。上述操作不会删除 Codex 聊天记录。
+
+## 可选 CCTQ 绑定
+
+用户主动在专用网页登录并确认后，访问 https://www.cctq.ai/dashboard/overview，每60秒加载网页显示的消费和余额。登录会话与缓存保存在本机应用目录 cctq-browser 与 cctq-browser-cache，不读 Chrome Cookie、密码或密钥，不传给作者。网站正常接收用户登录及访问请求。本机 Codex 日志不发往此网站。停止同步后可在网页退出登录清理会话。

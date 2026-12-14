@@ -24,6 +24,8 @@ class Field(QDoubleSpinBox):
 class Options(QWidget):
     saved = Signal()
     cancel = Signal()
+    bind_platform = Signal()
+    unbind_platform = Signal()
 
     def __init__(self):
         super().__init__()
@@ -38,6 +40,13 @@ class Options(QWidget):
         scroll.setWidget(body)
         self.scroll = scroll
         pane = box('v', body, 10, (0, 3, 6, 3))
+        pane.addWidget(label('CCTQ 平台账单', 14, INK, 600))
+        row = box(gap=8)
+        row.addWidget(text_button('登录并绑定网页', self.bind_platform.emit))
+        row.addWidget(text_button('停止同步', self.unbind_platform.emit))
+        pane.addLayout(row)
+        pane.addWidget(label('绑定后显示平台累计消费；本机时间筛选仅影响 Token 和明细。', 11, GREY))
+        pane.addWidget(rule())
         pane.addWidget(label('用量提醒', 14, INK, 600))
         row = box(gap=10)
         self.notify = QCheckBox('月预算提醒')
@@ -96,12 +105,6 @@ class Options(QWidget):
         self.start = QCheckBox('登录 Windows 后自动运行')
         pane.addWidget(self.start)
         pane.addWidget(label('仅统计本机 Codex 记录。金额按当前单价与汇率估算，非账单。', 11, GREY))
-        links = box(gap=5)
-        links.addWidget(text_button('关注作者 ↗', lambda: QDesktopServices.openUrl(QUrl('https://github.com/nabuna936-web'))))
-        links.addWidget(text_button('定制服务 ↗', lambda: QDesktopServices.openUrl(QUrl('https://github.com/nabuna936-web/codex-usage-meter/issues/new?template=custom-service.yml'))))
-        links.addStretch()
-        pane.addLayout(links)
-        pane.addWidget(label('MIT 免费开源  ·  欢迎关注支持，使用无需关注。', 11, GREY))
         pane.addStretch()
         bottom = box(gap=8)
         self.warning = label('', 11, '#A05121')

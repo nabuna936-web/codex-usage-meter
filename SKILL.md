@@ -1,6 +1,6 @@
 ---
 name: codex-usage-meter
-description: 在 Windows 上安装和管理 Codex Token 用量悬浮窗，读取本机用量、按模型单价估算人民币费用并设置预算提醒。适用于 Codex 用量统计和该工具维护，不用于查询充值余额或 ChatGPT 会员剩余额度。
+description: 在 Windows 上安装和管理 Codex Token 用量悬浮窗，读取本机用量、按模型单价估算人民币费用并设置预算提醒。适用于 Codex 用量统计和该工具维护，支持用户主动绑定 CCTQ 网页同步平台显示的消费与余额，不查询 ChatGPT 会员剩余额度。
 ---
 
 # Codex 用量悬浮窗
@@ -10,7 +10,7 @@ description: 在 Windows 上安装和管理 Codex Token 用量悬浮窗，读取
 ## 根据用户目标操作
 
 - 查询已消耗用量，优先运行 Python 3.11 的 scripts/report.py。默认只输出汇总，只有用户需要对话明细时才传 --details。支持 --codex-home、--fx、--json。脚本不安装依赖、不写 Codex 文件、不联网。
-- 新安装或运行悬浮窗，在 Windows 中使用 scripts/manage.ps1 -Action Setup 创建隔离环境并安装依赖，再用 -Action Launch 启动。已有环境时不重复安装。
+- 新安装或运行悬浮窗，在 Windows 中使用 scripts/manage.ps1 -Action Setup 创建隔离环境并安装依赖，再用 -Action Launch 启动。已有环境且依赖匹配时不重复安装；从旧版升级网页同步功能时重新运行 Setup 安装匹配的 Essentials 与 Addons。
 - 用户要运行打包版时使用 -Action Build，交付 assets/app/dist/CodexMeter 整个目录，其中 exe 依赖 _internal。
 - 将本 Skill 安装到本机可用 -Action InstallSkill。已有同名目录时先检查版本，脚本不会覆盖。用户请求更新时比较差异后更新相应文件。
 - 窗口配置从齿轮进入，可设当前汇率、模型单价、预算和登录自启。安装脚本不创建启动项，按用户需求启用即可。
@@ -29,3 +29,11 @@ description: 在 Windows 上安装和管理 Codex Token 用量悬浮窗，读取
 只读本机 Codex 记录，不读取 auth.json、API Key 或完整配置。不要把真实会话、标题、偏好、截图、数据库或用量报告打包提交。示例使用合成数据。自动汇率只发送公开币种查询，联网失败保留旧汇率。
 
 用户要求发布 GitHub 时，在已有授权和目标仓库明确后再发布，不能把本 Skill 的安装请求当成外发私人记录的授权。本项目应用源码采用 MIT 许可证，欢迎自愿关注作者，使用无需关注。Lucide 图标及 Qt 的许可另行保留。
+
+## CCTQ 平台同步
+
+主界面设置中可开启专用网页登录，用户核对账号后确认绑定。只读概览可见人民币消费与余额，60秒刷新；无匹配字段不伪造数据，失败显示旧读数。平台累计属于整个账号，不随本机日期筛选。浏览器会话仅保存在本机应用数据目录，不读取 Chrome Cookie、密码或 API Key。打包时排除用户浏览器数据，详情见 assets/app/README.md 的 CCTQ 说明。
+
+## 渠道选择
+
+先读 [渠道教程](references/channels.md) 区分官方 API、ChatGPT 账号登录和 CC Switch 配官方或中转。CC Switch 不决定计价来源，不称其为非正版。官方实扣尚无自动绑定；CCTQ 主金额为全账号累计网页读数，详情与预算仍为本机估算，不能混用时间范围。

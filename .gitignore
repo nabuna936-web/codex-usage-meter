@@ -12,3 +12,7 @@ dist/
 preferences.json
 auth.json
 report*.json
+
+cctq-browser/
+cctq-browser-cache/
+preferences.json
